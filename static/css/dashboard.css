@@ -1,0 +1,44 @@
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:0 0 24px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.stat .k{font-size:13px;color:var(--ink-2);margin:0 0 6px}
+.stat .v{font-size:24px;font-weight:700;line-height:1.2;color:var(--ink)}
+.stat .v.quiet{color:var(--ink-3);font-weight:500}
+
+/* split: explainer | form */
+.split{display:grid;grid-template-columns:1fr 1px 1.05fr;gap:36px;align-items:start}
+.rule{background:var(--line);align-self:stretch;min-height:100%}
+.explainer{padding:28px 8px;text-align:center;color:var(--ink-2)}
+.explainer .art{
+  width:88px;height:88px;margin:0 auto 22px;border-radius:50%;
+  background:var(--blue-soft);display:flex;align-items:center;justify-content:center;color:var(--blue);
+}
+.explainer h3{font-size:19px;font-weight:600;color:var(--ink);margin:0 0 12px;line-height:1.35}
+.explainer p{font-size:14px;margin:0 auto;max-width:34em}
+
+/* tabs */
+.mode-input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:0 0 22px}
+.tab{
+  font-size:14px;font-weight:500;color:var(--ink-2);
+  margin:0 0 -1px;padding:10px 16px;cursor:pointer;
+  border-bottom:2px solid transparent;user-select:none;
+}
+.tab:hover{color:var(--ink)}
+.pane{display:none}
+#mode-single:checked ~ .tabs .tab[for="mode-single"],
+#mode-bulk:checked   ~ .tabs .tab[for="mode-bulk"]{color:var(--blue);border-bottom-color:var(--blue)}
+#mode-single:checked ~ .pane-single,
+#mode-bulk:checked   ~ .pane-bulk{display:block}
+#mode-single:focus-visible ~ .tabs .tab[for="mode-single"],
+#mode-bulk:focus-visible   ~ .tabs .tab[for="mode-bulk"]{outline:2px solid var(--blue);outline-offset:-2px}
+
+/* bulk readout */
+.readout{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
+.readout .bad-list{font-size:12.5px;color:var(--red);width:100%;margin:2px 0 0;word-break:break-all}
+
+@media (max-width:860px){
+  .split{grid-template-columns:1fr;gap:0}
+  .rule{display:none}
+  .explainer{border-bottom:1px solid var(--line);margin-bottom:24px;padding-bottom:26px}
+}
