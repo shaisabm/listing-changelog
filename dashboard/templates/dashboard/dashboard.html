@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block page_head %}
+<div class="page-head">
+  <div class="wrap">
+    <div class="titles">
+      <h1>{{ title|default:"Dashboard" }}</h1>
+      <p class="standfirst">Track Amazon listings and see exactly what changed, when. Enrolling an ASIN fires the first fetch immediately.</p>
+    </div>
+    <div style="flex:0 0 auto;min-width:210px">
+      <label for="marketplace" class="label">Marketplace</label>
+      <select id="marketplace" name="marketplace" form="add-form">
+        <option value="US" selected>www.amazon.com</option>
+        <option value="CA">www.amazon.ca</option>
+        <option value="UK">www.amazon.co.uk</option>
+        <option value="DE">www.amazon.de</option>
+        <option value="FR">www.amazon.fr</option>
+        <option value="IT">www.amazon.it</option>
+        <option value="ES">www.amazon.es</option>
+        <option value="JP">www.amazon.co.jp</option>
+        <option value="AU">www.amazon.com.au</option>
+      </select>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="banner">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  <span>Every event here was observed by this system &mdash; no purchased history, no inferred past.</span>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <p class="k">Tracked ASINs</p>
+    <div class="v{% if not stats.tracked %} quiet{% endif %}">{{ stats.tracked|default:"0" }}</div>
+  </div>
+  <div class="stat">
+    <p class="k">Changes today</p>
+    <div class="v{% if not stats.changes_today %} quiet{% endif %}">{{ stats.changes_today|default:"0" }}</div>
+  </div>
+  <div class="stat">
+    <p class="k">On hourly cadence</p>
+    <div class="v{% if not stats.hot %} quiet{% endif %}">{{ stats.hot|default:"0" }}</div>
+  </div>
+  <div class="stat">
+    <p class="k">Next sweep</p>
+    <div class="v quiet" style="font-size:17px;padding-top:4px">{{ stats.next_sweep|default:"—" }}</div>
+  </div>
+</div>
+
+<section>
+  <div class="card card-pad">
+    <div class="split">
+
+      <div class="explainer">
+        <div class="art">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h5"/><path d="M8 17h8"/></svg>
+        </div>
+        <h3>Add one ASIN, or paste a whole list</h3>
+        <p>Each listing is snapshotted on a schedule and diffed field by field &mdash; title, bullets, images, price. An ASIN starts hourly, decays toward daily while nothing changes, and jumps back to hourly the moment something does.</p>
+      </div>
+
+      <div class="rule"></div>
+
+      <div>
+        <form method="post" action="{% url 'dashboard' %}" id="add-form" novalidate>
+          {% csrf_token %}
+
+          <input class="mode-input" type="radio" name="mode" id="mode-single" value="single" checked>
+          <input class="mode-input" type="radio" name="mode" id="mode-bulk" value="bulk">
+
+          <div class="tabs">
+            <label class="tab" for="mode-single">One by one</label>
+            <label class="tab" for="mode-bulk">Paste a list</label>
+          </div>
+
+          <div class="pane pane-single">
+            <div class="field">
+              <label for="asin">Enter an ASIN</label>
+              <input type="text" id="asin" name="asin" placeholder="B08N5WRWNW"
+                     maxlength="10" spellcheck="false" autocomplete="off"
+                     autocapitalize="characters" data-req="1" data-upper="1"
+                     value="{{ form_data.asin|default:'' }}">
+              <p class="hint">10 characters, letters and digits — usually starts with B0.</p>
+            </div>
+            <div class="field">
+              <label for="label">Label <span class="opt">(optional)</span></label>
+              <input type="text" id="label" name="label" placeholder="What you call it internally"
+                     maxlength="120" autocomplete="off" value="{{ form_data.label|default:'' }}">
+            </div>
+          </div>
+
+          <div class="pane pane-bulk">
+            <div class="field">
+              <label for="asin_list">Enter up to 100 ASINs</label>
+              <textarea id="asin_list" name="asin_list" spellcheck="false" autocomplete="off" data-req="1"
+                        placeholder="B08N5WRWNW&#10;B07XJ8C8F5&#10;B01N5IB20Q">{{ form_data.asin_list|default:'' }}</textarea>
+              <p class="hint">One per line — commas, spaces and tabs work too. Duplicates and ASINs already tracked are skipped.</p>
+              <div class="readout" id="readout" hidden></div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:18px">
+            <label for="cadence">Starting cadence</label>
+            <select id="cadence" name="cadence">
+              <option value="hourly" selected>Hourly, then decay</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="paused">Paused — enroll only</option>
+            </select>
+          </div>
+
+          <div class="actions">
+            <button class="btn" type="submit">Add &amp; fetch now</button>
+            <button class="btn btn-ghost" type="reset">Clear</button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Tracked listings</h2>
+  <p class="sub">{{ tracked|length|default:"0" }} enrolled</p>
+
+  <div class="card">
+    {% if tracked %}
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ASIN</th>
+            <th>Label</th>
+            <th>Market</th>
+            <th>Cadence</th>
+            <th>Last checked</th>
+            <th>Last change</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in tracked %}
+          <tr>
+            <td class="asin">{{ item.asin }}</td>
+            <td>{{ item.label|default:"—" }}</td>
+            <td>{{ item.marketplace|default:"US" }}</td>
+            <td>
+              {% if item.cadence == "hourly" %}<span class="pill pill-hot">Hourly</span>
+              {% elif item.cadence == "paused" %}<span class="pill pill-off">Paused</span>
+              {% else %}<span class="pill">{{ item.cadence|default:"daily"|capfirst }}</span>{% endif %}
+            </td>
+            <td>{{ item.last_checked|default:"Never" }}</td>
+            <td>
+              {% if item.last_change %}<span class="pill pill-ok">{{ item.last_change }}</span>
+              {% else %}—{% endif %}
+            </td>
+            <td><a href="{{ item.get_absolute_url|default:'#' }}">History</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <p class="big">Nothing enrolled yet</p>
+      <p>Add an ASIN above and the first snapshot lands within seconds.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/dashboard.js' %}" defer></script>
+{% endblock %}

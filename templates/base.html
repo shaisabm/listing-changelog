@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ title|default:"Listing Changelog" }}{% endblock %} | Listing Changelog</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+
+<link rel="stylesheet" href="{% static 'css/base.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="{% url 'dashboard' %}"><span class="dot"></span>Listing Changelog</a>
+    <nav class="main">
+      <a href="{% url 'dashboard' %}" class="{% block nav_dashboard %}{% endblock %}">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+{% block page_head %}{% endblock %}
+
+<main>
+  <div class="wrap">
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Listing Changelog &copy; {% now "Y" %}</div>
+</footer>
+
+{% block extra_scripts %}{% endblock %}
+
+</body>
+</html>
